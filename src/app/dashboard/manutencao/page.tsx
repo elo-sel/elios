@@ -5,7 +5,7 @@ import api from '@/services/api';
 import AuthGuard from '@/components/AuthGuard';
 import DashboardLayout from '@/components/DashboardLayout';
 import { useAuth } from '@/contexts/AuthContext';
-import { MapPin, Eye, Check, CheckCircle2, Camera, X, AlertTriangle, Package } from 'lucide-react';
+import { MapPin, Eye, Check, CheckCircle2, Camera, X, Package } from 'lucide-react';
 
 // --- Modal de Tratativa do Técnico ---
 function ModalTratativa({ chamado, onClose, onConfirm }: {
