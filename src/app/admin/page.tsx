@@ -86,7 +86,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="flex items-center gap-4">
                         <div className="text-right hidden sm:block">
-                            <p className="text-sm font-semibold">{user?.displayName || 'Superadmin'}</p>
+                            <p className="text-sm font-semibold">{user?.name || 'Superadmin'}</p>
                             <p className="text-xs text-slate-400">{user?.email}</p>
                         </div>
                         <button onClick={handleLogout} className="p-2 hover:bg-slate-800 rounded-lg transition-colors text-slate-400 hover:text-white">
@@ -101,25 +101,22 @@ export default function AdminDashboard() {
                 <div className="max-w-3xl mx-auto flex justify-center gap-4 py-4">
                     <button
                         onClick={() => setActiveTab('licencas')}
-                        className={`flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-bold transition-all ${
-                            activeTab === 'licencas' ? 'bg-white text-blue-600 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-900'
-                        }`}
+                        className={`flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-bold transition-all ${activeTab === 'licencas' ? 'bg-white text-blue-600 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-900'
+                            }`}
                     >
                         <Building2 className="h-4 w-4" /> Licenças
                     </button>
                     <button
                         onClick={() => setActiveTab('visao')}
-                        className={`flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-bold transition-all ${
-                            activeTab === 'visao' ? 'bg-white text-blue-600 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-900'
-                        }`}
+                        className={`flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-bold transition-all ${activeTab === 'visao' ? 'bg-white text-blue-600 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-900'
+                            }`}
                     >
                         <LineChart className="h-4 w-4" /> Visão Global
                     </button>
                     <button
                         onClick={() => setActiveTab('monitoramento')}
-                        className={`flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-bold transition-all ${
-                            activeTab === 'monitoramento' ? 'bg-white text-blue-600 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-900'
-                        }`}
+                        className={`flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-bold transition-all ${activeTab === 'monitoramento' ? 'bg-white text-blue-600 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-900'
+                            }`}
                     >
                         <Activity className="h-4 w-4" /> Monitoramento
                     </button>
@@ -130,7 +127,7 @@ export default function AdminDashboard() {
             <main className="flex-1 max-w-5xl mx-auto w-full p-8">
                 {activeTab === 'licencas' && (
                     <div className="space-y-6 animate-in fade-in duration-300">
-                        
+
                         <div className="flex items-center justify-between">
                             <div>
                                 <h2 className="text-2xl font-bold text-slate-900">Portfólio White-Label</h2>
@@ -219,7 +216,7 @@ export default function AdminDashboard() {
                         </div>
                     </div>
                 )}
-                
+
                 {/* Outras abas ficariam aqui */}
                 {activeTab !== 'licencas' && (
                     <div className="text-center py-20 text-slate-400 animate-in fade-in">
