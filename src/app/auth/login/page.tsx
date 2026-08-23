@@ -44,7 +44,7 @@ export default function TelaLogin() {
                 router.push('/dashboard');
             } else if (role === 'GERENTE_UNIDADE') {
                 router.push('/dashboard/chamados/novo');
-            } else if (role === 'TECNICO') {
+            } else if (role === 'TECNICO' || role === 'AUXILIAR') {
                 router.push('/dashboard/manutencao');
             } else {
                 setError('Acesso negado: Perfil não reconhecido.');

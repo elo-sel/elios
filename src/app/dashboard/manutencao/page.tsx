@@ -5,9 +5,9 @@ import api from '@/services/api';
 import AuthGuard from '@/components/AuthGuard';
 import DashboardLayout from '@/components/DashboardLayout';
 import { useAuth } from '@/contexts/AuthContext';
-import { MapPin, Eye, Check, CheckCircle2, Camera, X, Package } from 'lucide-react';
+import { MapPin, Eye, Check, CheckCircle2, Camera, X, Package, MessageSquare, User, Image as ImageIcon } from 'lucide-react';
 
-// --- Modal de Tratativa do Técnico ---
+// --- Modal de Tratativa do Técnico/Auxiliar ---
 function ModalTratativa({ chamado, onClose, onConfirm }: {
     chamado: any;
     onClose: () => void;
@@ -218,7 +218,7 @@ export default function ModuloTecnico() {
     };
 
     return (
-        <AuthGuard allowedRoles={['TECNICO', 'PROPRIETARIO', 'GERENTE_UNIDADE']}>
+        <AuthGuard allowedRoles={['TECNICO', 'AUXILIAR', 'PROPRIETARIO', 'GERENTE_UNIDADE']}>
             <DashboardLayout title="Fila de Manutenção">
 
                 {/* ABAS */}
@@ -330,22 +330,56 @@ export default function ModuloTecnico() {
                                     </div>
                                 )}
 
-                                {/* Tratativa já registrada */}
-                                {modalChamado.treatment && (
-                                    <div className="border border-amber-200 bg-amber-50 p-4 rounded-xl space-y-3">
-                                        <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 block">Tratativa Registrada</span>
-                                        <p className="text-sm text-slate-700 whitespace-pre-wrap">{modalChamado.treatment.comments}</p>
-                                        {modalChamado.treatment.medias?.length > 0 && (
-                                            <div className="grid grid-cols-3 gap-2 pt-2">
-                                                {modalChamado.treatment.medias.map((media: any, i: number) => (
-                                                    <button key={i} onClick={() => setLightboxUrl(media.url)} className="aspect-square rounded-xl overflow-hidden border border-amber-200">
-                                                        <img src={media.url} alt="" className="w-full h-full object-cover hover:scale-105 transition-transform" />
-                                                    </button>
-                                                ))}
+                                {/* TIMELINE DE ATUALIZAÇÕES */}
+                                <div className="border border-slate-200 bg-white p-5 rounded-2xl space-y-5 shadow-sm">
+                                    <h3 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2"><MessageSquare className="h-4 w-4 text-amber-500" /> Linha do tempo</h3>
+                                    <div className="relative ml-2 border-l-2 border-slate-100 pl-6 space-y-6">
+                                        {(modalChamado.timeline?.length ? modalChamado.timeline : [{ type: 'CREATED', comments: modalChamado.treatment?.comments || 'Chamado registrado.', status: modalChamado.status, createdAt: modalChamado.createdAt }]).map((evento: any, index: number) => (
+                                            <div key={evento.id || index} className="relative bg-slate-50 border border-slate-100 rounded-xl p-4 shadow-sm">
+                                                <span className="absolute -left-[31px] top-4 w-3.5 h-3.5 rounded-full bg-amber-500 ring-4 ring-white" />
+                                                <div className="flex flex-wrap justify-between gap-2 mb-2">
+                                                    <strong className="text-sm text-slate-800">
+                                                        {evento.type === 'CREATED' ? 'Chamado aberto' : evento.type === 'ASSIGNED' ? 'Responsáveis atualizados' : evento.type === 'COMMENT' ? 'Atualização operacional' : `Status: ${evento.status}`}
+                                                    </strong>
+                                                    <time className="text-[10px] text-slate-400 font-medium">{new Date(evento.createdAt).toLocaleString('pt-BR')}</time>
+                                                </div>
+                                                
+                                                {evento.actorName && (
+                                                    <div className="text-[10px] text-slate-500 mb-2 flex items-center gap-1">
+                                                        <User className="h-3 w-3" />
+                                                        por <span className="font-semibold text-slate-700">{evento.actorName}</span> {evento.actorRole ? `(${evento.actorRole})` : ''}
+                                                    </div>
+                                                )}
+                                                
+                                                {evento.comments && (
+                                                    <p className="mt-1 text-xs text-slate-700 bg-white border border-slate-100 rounded-lg p-3 whitespace-pre-wrap leading-relaxed">
+                                                        {evento.comments}
+                                                    </p>
+                                                )}
+
+                                                {evento.medias && evento.medias.length > 0 && (
+                                                    <div className="mt-3">
+                                                        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
+                                                            <ImageIcon className="h-3 w-3" /> Fotos anexadas
+                                                        </div>
+                                                        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                                                            {evento.medias.map((media: any, i: number) => (
+                                                                <button
+                                                                    key={i}
+                                                                    onClick={() => setLightboxUrl(media.url)}
+                                                                    className="block relative aspect-square rounded-lg overflow-hidden border border-slate-200 group"
+                                                                >
+                                                                    <img src={media.url} alt={`Anexo ${i + 1}`} className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300" />
+                                                                    <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/10 transition-colors duration-300" />
+                                                                </button>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                )}
                                             </div>
-                                        )}
+                                        ))}
                                     </div>
-                                )}
+                                </div>
 
                                 {/* Ações */}
                                 <div className="pt-2">

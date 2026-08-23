@@ -54,7 +54,7 @@ export default function DetalheChamado() {
 
     if (loading) {
         return (
-            <AuthGuard allowedRoles={['PROPRIETARIO', 'GERENTE_UNIDADE']}>
+            <AuthGuard allowedRoles={['PROPRIETARIO', 'GERENTE_UNIDADE', 'TECNICO', 'AUXILIAR']}>
                 <DashboardLayout title="Detalhes do Chamado">
                     <div className="flex items-center justify-center h-full">
                         <div className="text-slate-400 font-medium">Carregando detalhes...</div>
@@ -75,7 +75,7 @@ export default function DetalheChamado() {
     const sc = statusConfig[chamado.status] || statusConfig['ABERTO'];
 
     return (
-        <AuthGuard allowedRoles={['PROPRIETARIO', 'GERENTE_UNIDADE']}>
+        <AuthGuard allowedRoles={['PROPRIETARIO', 'GERENTE_UNIDADE', 'TECNICO', 'AUXILIAR']}>
             <DashboardLayout title={`Chamado: ${chamado.protocolo || chamado.id}`}>
                 <div className="max-w-4xl mx-auto space-y-6">
 
@@ -142,32 +142,56 @@ export default function DetalheChamado() {
                                 </div>
                             )}
 
-                            {/* TRATATIVA DO TÉCNICO */}
-                            {chamado.treatment && (
-                                <div className="bg-white rounded-2xl shadow-sm border border-amber-200 p-6 space-y-4">
-                                    <h3 className="text-lg font-bold text-slate-900 border-b border-amber-100 pb-4 flex items-center gap-2">
-                                        <MessageSquare className="h-5 w-5 text-amber-500" />
-                                        Tratativa do Técnico
-                                    </h3>
-                                    <div className="bg-amber-50 p-4 rounded-xl text-sm text-slate-700 leading-relaxed whitespace-pre-wrap border border-amber-100">
-                                        {chamado.treatment.comments}
-                                    </div>
-                                    {chamado.treatment.medias?.length > 0 && (
-                                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                                            {chamado.treatment.medias.map((media: any, index: number) => (
-                                                <button
-                                                    key={index}
-                                                    onClick={() => setLightboxUrl(media.url)}
-                                                    className="block relative aspect-square rounded-xl overflow-hidden border border-amber-200 group"
-                                                >
-                                                    <img src={media.url} alt={`Tratativa ${index + 1}`} className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300" />
-                                                    <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/20 transition-colors duration-300" />
-                                                </button>
-                                            ))}
+                            {/* TIMELINE DE ATUALIZAÇÕES */}
+                            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+                                <h3 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-4 flex items-center gap-2"><MessageSquare className="h-5 w-5 text-amber-500" /> Linha do tempo</h3>
+                                <div className="relative ml-2 border-l-2 border-slate-100 pl-6 space-y-8">
+                                    {(chamado.timeline?.length ? chamado.timeline : [{ type: 'CREATED', comments: chamado.treatment?.comments || 'Chamado registrado.', status: chamado.status, createdAt: chamado.createdAt }]).map((evento: any, index: number) => (
+                                        <div key={evento.id || index} className="relative bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                                            <span className="absolute -left-[35px] top-5 w-4 h-4 rounded-full bg-amber-500 ring-4 ring-white" />
+                                            <div className="flex flex-wrap justify-between gap-2 mb-2">
+                                                <strong className="text-base text-slate-800">
+                                                    {evento.type === 'CREATED' ? 'Chamado aberto' : evento.type === 'ASSIGNED' ? 'Responsáveis atualizados' : evento.type === 'COMMENT' ? 'Atualização operacional' : `Status: ${evento.status}`}
+                                                </strong>
+                                                <time className="text-xs text-slate-400 font-medium">{new Date(evento.createdAt).toLocaleString('pt-BR')}</time>
+                                            </div>
+                                            
+                                            {evento.actorName && (
+                                                <div className="text-xs text-slate-500 mb-3 flex items-center gap-1">
+                                                    <User className="h-3 w-3" />
+                                                    por <span className="font-semibold text-slate-700">{evento.actorName}</span> {evento.actorRole ? `(${evento.actorRole})` : ''}
+                                                </div>
+                                            )}
+                                            
+                                            {evento.comments && (
+                                                <p className="mt-2 text-sm text-slate-700 bg-slate-50 border border-slate-100 rounded-xl p-4 whitespace-pre-wrap leading-relaxed">
+                                                    {evento.comments}
+                                                </p>
+                                            )}
+
+                                            {evento.medias && evento.medias.length > 0 && (
+                                                <div className="mt-4">
+                                                    <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
+                                                        <ImageIcon className="h-3.5 w-3.5" /> Fotos anexadas
+                                                    </div>
+                                                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                                        {evento.medias.map((media: any, i: number) => (
+                                                            <button
+                                                                key={i}
+                                                                onClick={() => setLightboxUrl(media.url)}
+                                                                className="block relative aspect-square rounded-xl overflow-hidden border border-slate-200 group"
+                                                            >
+                                                                <img src={media.url} alt={`Anexo ${i + 1}`} className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300" />
+                                                                <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/20 transition-colors duration-300" />
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            )}
                                         </div>
-                                    )}
+                                    ))}
                                 </div>
-                            )}
+                            </div>
                         </div>
 
                         {/* COLUNA LATERAL - METADADOS */}

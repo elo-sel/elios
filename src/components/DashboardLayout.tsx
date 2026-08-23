@@ -3,16 +3,19 @@
 import React, { useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
+import InstallPrompt from '@/components/InstallPrompt';
 import {
     LayoutDashboard,
     ClipboardList,
     Store,
     Users,
+    BarChart3,
     PocketKnife,
     LogOut,
     Menu,
     X,
-    ChevronLeft
+    ChevronLeft,
+    Download
 } from 'lucide-react';
 
 interface DashboardLayoutProps {
@@ -32,12 +35,26 @@ export default function DashboardLayout({ children, title, showBackButton = fals
         router.push('/auth/login');
     };
 
+    const handleInstall = async () => {
+        const promptEvent = (window as any).deferredPrompt;
+        if (promptEvent) {
+            promptEvent.prompt();
+            const { outcome } = await promptEvent.userChoice;
+            if (outcome === 'accepted') {
+                (window as any).deferredPrompt = null;
+            }
+        } else {
+            alert("O aplicativo já está instalado ou seu navegador não suporta a instalação.");
+        }
+    };
+
     const allNavItems = [
         { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, roles: ['PROPRIETARIO', 'GERENTE_UNIDADE'] },
-        { name: 'Fila de Manutenção', path: '/dashboard/manutencao', icon: LayoutDashboard, roles: ['TECNICO'] },
+        { name: 'Fila de Manutenção', path: '/dashboard/manutencao', icon: LayoutDashboard, roles: ['TECNICO', 'AUXILIAR'] },
         { name: 'Novo Chamado', path: '/dashboard/chamados/novo', icon: ClipboardList, roles: ['PROPRIETARIO', 'GERENTE_UNIDADE'] },
         { name: 'Unidades', path: '/dashboard/unidades', icon: Store, roles: ['PROPRIETARIO'] },
-        { name: 'Equipe Técnica', path: '/dashboard/equipe', icon: Users, roles: ['PROPRIETARIO'] },
+        { name: 'Equipe Técnica', path: '/dashboard/equipe', icon: Users, roles: ['PROPRIETARIO', 'GERENTE_UNIDADE'] },
+        { name: 'Relatórios', path: '/dashboard/relatorios', icon: BarChart3, roles: ['PROPRIETARIO'] },
     ];
 
     const navItems = allNavItems.filter(item => item.roles.includes(user?.role || ''));
@@ -87,11 +104,16 @@ export default function DashboardLayout({ children, title, showBackButton = fals
                         })}
                     </nav>
                 </div>
-                <div className="text-xs text-slate-500 px-2 border-t border-slate-800 pt-4 flex justify-between items-center">
-                    <span className="truncate max-w-[150px]">{user?.tenantId ? 'Ambiente do Proprietário' : 'Gestão'}</span>
-                    <button onClick={handleLogout} className="hover:text-white transition-colors p-1" title="Sair">
-                        <LogOut className="h-4 w-4" />
+                <div className="space-y-4">
+                    <button onClick={handleInstall} className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg font-medium text-sm text-slate-400 hover:bg-slate-800 hover:text-amber-400 transition-all">
+                        <Download className="h-4 w-4" /> Instalar App
                     </button>
+                    <div className="text-xs text-slate-500 px-2 border-t border-slate-800 pt-4 flex justify-between items-center">
+                        <span className="truncate max-w-[150px]">{user?.tenantId ? 'Ambiente do Proprietário' : 'Gestão'}</span>
+                        <button onClick={handleLogout} className="hover:text-white transition-colors p-1" title="Sair">
+                            <LogOut className="h-4 w-4" />
+                        </button>
+                    </div>
                 </div>
             </aside>
 
@@ -110,13 +132,13 @@ export default function DashboardLayout({ children, title, showBackButton = fals
                         )}
                         <h1 className="text-lg md:text-xl font-bold text-slate-900 truncate">{title}</h1>
                     </div>
-                    <div className="flex items-center gap-3 shrink-0">
-                        <div className="hidden md:flex flex-col items-end">
-                            <span className="text-sm font-bold text-slate-700 leading-tight">{user?.name || 'Usuário'}</span>
-                            <span className="text-xs font-medium text-slate-400 leading-tight">{user?.role}</span>
+                    <div className="flex items-center gap-3 shrink-0" suppressHydrationWarning>
+                        <div className="hidden md:flex flex-col items-end" suppressHydrationWarning>
+                            <span className="text-sm font-bold text-slate-700 leading-tight" suppressHydrationWarning>{user?.name || 'Usuário'}</span>
+                            <span className="text-xs font-medium text-slate-400 leading-tight" suppressHydrationWarning>{user?.role}</span>
                         </div>
-                        <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-between overflow-hidden shadow-sm border border-slate-200">
-                            <div className="w-full h-full bg-amber-500 flex items-center justify-center text-white font-bold text-sm">
+                        <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-between overflow-hidden shadow-sm border border-slate-200" suppressHydrationWarning>
+                            <div className="w-full h-full bg-amber-500 flex items-center justify-center text-white font-bold text-sm" suppressHydrationWarning>
                                 {user?.name?.charAt(0) || 'U'}
                             </div>
                         </div>
@@ -130,6 +152,7 @@ export default function DashboardLayout({ children, title, showBackButton = fals
                     </div>
                 </div>
             </main>
+            <InstallPrompt />
         </div>
     );
 }

@@ -6,7 +6,7 @@ import api from '@/services/api';
 import AuthGuard from '@/components/AuthGuard';
 import DashboardLayout from '@/components/DashboardLayout';
 import { useAuth } from '@/contexts/AuthContext';
-import { Camera, X, CheckCircle2, FileText } from 'lucide-react';
+import { Camera, X, CheckCircle2, FileText, MessageCircle } from 'lucide-react';
 
 export default function MobileFormChamado() {
     const router = useRouter();
@@ -25,6 +25,7 @@ export default function MobileFormChamado() {
     const [loadingUnits, setLoadingUnits] = useState(true);
     const [saving, setSaving] = useState(false);
     const [protocoloGerado, setProtocoloGerado] = useState('');
+    const [destinatariosWhatsApp, setDestinatariosWhatsApp] = useState<any[]>([]);
 
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -77,6 +78,10 @@ export default function MobileFormChamado() {
             const res = await api.post('/orders', formData);
 
             setProtocoloGerado(res.data.protocolo);
+            try {
+                const equipe = (await api.get(`/users?tenantId=${user?.tenantId}`)).data;
+                setDestinatariosWhatsApp(equipe.filter((m: any) => ['TECNICO', 'AUXILIAR'].includes(m.role) && m.phone && m.whatsappOptIn));
+            } catch { setDestinatariosWhatsApp([]); }
             setEnviado(true);
         } catch (error: any) {
             console.error("Erro ao salvar chamado", error);
@@ -104,12 +109,7 @@ export default function MobileFormChamado() {
                                 PROTOCOLO: {protocoloGerado}
                             </div>
                         </div>
-                        <button
-                            onClick={() => router.push('/dashboard')}
-                            className="w-full bg-slate-900 text-white font-bold text-sm py-3 rounded-xl hover:bg-slate-800 transition-all"
-                        >
-                            Voltar ao Dashboard
-                        </button>
+                            <div className="space-y-2"><p className="text-xs font-bold uppercase text-slate-500">Notificar equipe pelo WhatsApp Web</p>{destinatariosWhatsApp.length ? destinatariosWhatsApp.map((membro: any) => <a key={membro.id} target="_blank" rel="noreferrer" href={`https://wa.me/${String(membro.phone).replace(/\D/g, '')}?text=${encodeURIComponent(`Novo chamado ${protocoloGerado} - ${unidadeNome} / ${equipamento}. Acesse a plataforma para consultar os detalhes.`)}`} className="w-full bg-emerald-600 text-white font-bold text-sm py-3 rounded-xl flex items-center justify-center gap-2"><MessageCircle className="h-4 w-4" /> Avisar {membro.name}</a>) : <p className="text-xs text-slate-500">Nenhum técnico ou auxiliar com WhatsApp autorizado foi encontrado.</p>}</div><button onClick={() => router.push('/dashboard')} className="w-full bg-slate-900 text-white font-bold text-sm py-3 rounded-xl hover:bg-slate-800 transition-all">Voltar ao Dashboard</button>
                     </div>
                 </DashboardLayout>
             </AuthGuard>

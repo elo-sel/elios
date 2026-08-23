@@ -11,6 +11,8 @@ interface UserData {
     email: string;
     role: string;
     accessLevel: string;
+    phone?: string;
+    whatsappOptIn?: boolean;
     tenantId?: string;
     mustChangePassword?: boolean;
 }
@@ -33,7 +35,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const [user, setUser] = useState<UserData | null>(null);
     const [loading, setLoading] = useState(true);
 
+    const [mounted, setMounted] = useState(false);
+
     useEffect(() => {
+        setMounted(true);
         // Lê a sessão do localStorage ao iniciar
         try {
             const stored = localStorage.getItem(STORAGE_KEY);
@@ -57,9 +62,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setUser(null);
     };
 
+    if (!mounted) return null;
+
     return (
         <AuthContext.Provider value={{ user, loading, login, logout }}>
-            {!loading && children}
+            {children}
         </AuthContext.Provider>
     );
 };
