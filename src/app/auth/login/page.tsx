@@ -50,7 +50,11 @@ export default function TelaLogin() {
                 setError('Acesso negado: Perfil não reconhecido.');
             }
         } catch (err: any) {
-            setError(err.response?.data?.error || 'Falha ao autenticar. Verifique suas credenciais.');
+            if (!err.response) {
+                setError('Não foi possível conectar ao servidor da API. Tente novamente em instantes.');
+            } else {
+                setError(err.response?.data?.error || 'Falha ao autenticar. Verifique suas credenciais.');
+            }
         } finally {
             setCarregando(false);
         }
